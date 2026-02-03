@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMS ID Generator</title>
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- FontAwesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<!-- PapaParse -->
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+* {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 2rem 0;
+}
+
+.main-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+}
+
+.header-title h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.header-title p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+}
+
+.card-modern {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.card-header-modern {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.card-header-modern i {
+  color: #667eea;
+  font-size: 1.2rem;
+}
+
+.card-header-modern h5 {
+  margin: 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4b5563;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.form-control, .form-select {
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  transition: all 0.3s;
+}
+
+.form-select {
+  background-position: left 1rem center;
+  padding-left: 2.5rem;
+  padding-right: 1rem;
+  cursor: pointer;
+}
+
+.form-select:hover {
+  border-color: #d1d5db;
+  background-color: #f9fafb;
+}
+
+.form-select option {
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  background: white;
+  color: #1a1a1a;
+}
+
+.form-select option:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.form-select option:checked {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+}
+
+.form-select option:disabled {
+  color: #9ca3af;
+  background: #f3f4f6;
+}
+
+.input-group .form-select {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+  border-right: none;
+}
+
+.input-group .btn-outline-secondary {
+  border: 2px solid #e5e7eb;
+  color: #667eea;
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s;
+}
+
+.input-group .btn-outline-secondary:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.info-display {
+  background: #f9fafb;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.info-display i {
+  color: #667eea;
+}
+
+.btn-generate {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 10px;
+  padding: 0.9rem 1.5rem;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  width: 100%;
+  margin-top: 1.5rem;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-generate:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-generate:active {
+  transform: translateY(0);
+}
+
+.result-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  color: white;
+  margin-top: 1.5rem;
+}
+
+.result-label {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.result-id {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  word-break: break-all;
+  margin-bottom: 1rem;
+  direction: ltr;
+  text-align: center;
+}
+
+.btn-copy {
+  background: rgba(255,255,255,0.2);
+  border: 2px solid rgba(255,255,255,0.3);
+  color: white;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  width: 100%;
+  transition: all 0.3s;
+}
+
+.btn-copy:hover {
+  background: rgba(255,255,255,0.3);
+  border-color: white;
+  color: white;
+}
+
+.hierarchy-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  background: rgba(255,255,255,0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+}
+
+.hierarchy-label {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  min-width: 140px;
+  font-weight: 500;
+}
+
+.hierarchy-value {
+  flex: 1;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  direction: ltr;
+  text-align: left;
+  background: rgba(0,0,0,0.15);
+  padding: 0.4rem 0.7rem;
+  border-radius: 5px;
+}
+
+.btn-hierarchy-copy {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.85rem;
+}
+
+.btn-hierarchy-copy:hover {
+  background: rgba(255,255,255,0.25);
+  border-color: white;
+}
+
+.sidebar-section {
+  margin-bottom: 1.5rem;
+}
+
+.sidebar-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.75rem;
+}
+
+.info-box {
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.info-box-value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.info-box-label {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.alert-modern {
+  border: none;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.duration-input-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.duration-input-group input {
+  flex: 1;
+}
+
+.duration-input-group select {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .header-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container main-container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="header-icon">
+      <i class="fa-solid fa-id-card"></i>
+    </div>
+    <div class="header-title">
+      <h3>LMS ID Generator</h3>
+      <p>نظام توليد ID الدورات التدريبية</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-grid">
+    <!-- Left Column - Main Form -->
+    <div>
+      <div class="card-modern">
+        <div class="card-header-modern">
+          <i class="fa-solid fa-circle-info"></i>
+          <h5>تفاصيل الدورة</h5>
+        </div>
+
+        <!-- Course Selection -->
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-book me-1"></i> اسم الكورس
+          </label>
+          <div class="input-group" style="flex-direction: row-reverse;">
+            <button class="btn btn-outline-secondary" type="button" onclick="reloadCourses()" title="تحديث قائمة الكورسات">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+            <select id="courseSelect" class="form-select">
+              <option value="" disabled selected>-- اختر الكورس --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Level -->
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-layer-group me-1"></i> المستوى
+          </label>
+          <input type="text" id="level" class="form-control" placeholder="أدخل رقم المستوى (مثال: 1)">
+        </div>
+
+        <!-- Round Display -->
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-rotate me-1"></i> الدورة (تلقائي)
+          </label>
+          <div class="info-display">
+            <i class="fa-solid fa-circle-notch"></i>
+            <span id="roundDisplay">--</span>
+          </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">
+              <i class="fa-solid fa-calendar-days me-1"></i> تاريخ البداية
+            </label>
+            <input type="date" id="startDate" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">
+              <i class="fa-solid fa-calendar-check me-1"></i> تاريخ النهاية
+            </label>
+            <input type="date" id="endDate" class="form-control">
+          </div>
+        </div>
+
+        <!-- Duration -->
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-clock me-1"></i> المدة الزمنية
+          </label>
+          <div class="duration-input-group">
+            <input type="number" id="durationAmount" class="form-control" placeholder="الكمية" min="1">
+            <select id="durationUnit" class="form-select">
+              <option value="" disabled selected>-- اختر الوحدة --</option>
+              <option value="يوم">يوم</option>
+              <option value="اسبوع">أسبوع</option>
+              <option value="شهر">شهر</option>
+              <option value="سنة">سنة</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Total Hours -->
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-hourglass-half me-1"></i> إجمالي الساعات
+          </label>
+          <input type="number" id="totalHours" class="form-control" placeholder="أدخل عدد الساعات" min="1">
+        </div>
+
+        <!-- Budget ID -->
+        <div class="mb-4">
+          <label class="form-label">
+            <i class="fa-solid fa-dollar-sign me-1"></i> رقم الميزانية
+          </label>
+          <input type="number" id="budgetId" class="form-control" placeholder="أدخل رقم الميزانية" min="1">
+        </div>
+
+        <!-- Generate Button -->
+        <button class="btn btn-generate" id="generateBtn" onclick="generateID()">
+          <i class="fa-solid fa-gears me-2"></i>
+          توليد الـ ID
+        </button>
+
+        <!-- Result Box -->
+        <div class="result-card d-none" id="resultBox">
+          <div class="result-label">
+            <i class="fa-solid fa-check-circle me-1"></i>
+            الـ ID الرئيسي (الدورة)
+          </div>
+          <div class="result-id" id="result"></div>
+          <button class="btn btn-copy" id="copyBtn" onclick="copyID('main')">
+            <i class="fa-solid fa-copy me-2"></i>
+            نسخ ID الدورة
+          </button>
+
+          <!-- Hierarchical IDs -->
+          <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid rgba(255,255,255,0.2);">
+            <div class="result-label" style="margin-bottom: 1rem;">
+              <i class="fa-solid fa-layer-group me-1"></i>
+              الأكواد التراكمية
+            </div>
+
+            <!-- Category -->
+            <div class="hierarchy-item">
+              <div class="hierarchy-label">1. التصنيف (Category)</div>
+              <div class="hierarchy-value" id="categoryCode"></div>
+              <button class="btn-hierarchy-copy" onclick="copyID('category')">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+
+            <!-- Course -->
+            <div class="hierarchy-item">
+              <div class="hierarchy-label">2. الكورس (Course)</div>
+              <div class="hierarchy-value" id="courseCode"></div>
+              <button class="btn-hierarchy-copy" onclick="copyID('course')">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+
+            <!-- Level -->
+            <div class="hierarchy-item">
+              <div class="hierarchy-label">3. المستوى (Level)</div>
+              <div class="hierarchy-value" id="levelCode"></div>
+              <button class="btn-hierarchy-copy" onclick="copyID('level')">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+
+            <!-- Round -->
+            <div class="hierarchy-item">
+              <div class="hierarchy-label">4. الدورة (Round)</div>
+              <div class="hierarchy-value" id="roundCode"></div>
+              <button class="btn-hierarchy-copy" onclick="copyID('round')">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+
+            <!-- Attendance -->
+            <div class="hierarchy-item">
+              <div class="hierarchy-label">5. الحضور (Attendance)</div>
+              <div class="hierarchy-value" id="attendanceCode"></div>
+              <button class="btn-hierarchy-copy" onclick="copyID('attendance')">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Messages -->
+      <div class="mt-3" id="statusMessage"></div>
+    </div>
+
+    <!-- Right Column - Info -->
+    <div>
+      <div class="card-modern">
+        <div class="card-header-modern">
+          <i class="fa-solid fa-chart-simple"></i>
+          <h5>معلومات إضافية</h5>
+        </div>
+
+        <!-- Assigned To -->
+        <div class="sidebar-section">
+          <div class="sidebar-label">السنة الحالية</div>
+          <div class="info-box">
+            <div class="info-box-value" id="currentYear">--</div>
+            <div class="info-box-label">Year Code</div>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div class="sidebar-section">
+          <div class="sidebar-label">الحالة</div>
+          <div class="text-center">
+            <span class="status-badge badge-info" id="statusBadge">
+              <i class="fa-solid fa-circle-notch me-1"></i>
+              في الانتظار
+            </span>
+          </div>
+        </div>
+
+        <!-- Last Round Info -->
+        <div class="sidebar-section">
+          <div class="sidebar-label">آخر دورة مسجلة</div>
+          <div class="info-box">
+            <div class="info-box-value" id="lastRound">--</div>
+            <div class="info-box-label">Previous Round</div>
+          </div>
+        </div>
+
+        <!-- Quick Info -->
+        <div class="sidebar-section">
+          <div class="sidebar-label">نمط الـ ID</div>
+          <div style="background: #f9fafb; padding: 1rem; border-radius: 10px; font-size: 0.85rem; color: #6b7280; line-height: 1.8;">
+            <code style="background: #e5e7eb; padding: 0.2rem 0.5rem; border-radius: 4px; color: #1f2937;">CAT-CODE-LX-YYR X</code>
+            <div style="margin-top: 0.75rem; font-size: 0.8rem;">
+              • CAT: الفئة<br>
+              • CODE: كود الدورة<br>
+              • LX: المستوى<br>
+              • YY: السنة<br>
+              • RX: الدورة
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuZ6TJ5WLutw6XsYPdoWL5e1OShFDx0oF4KPqIx-7JG0jka-h6MX9c8EOg69j_dNVI/exec";
+
+const BASE_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQfmdnkmapj3cvJ_ulUbAQlkptwPOhHhZ-flrLBgFmWu-5sGRyODSwsPAmw9sCk0d56a1fffiTDylP4/pub";
+
+const COURSES_SHEET_URL = `${BASE_SHEET_URL}?gid=0&single=true&output=csv`;
+const GENERATED_IDS_SHEET_URL = `${BASE_SHEET_URL}?gid=1703047065&single=true&output=csv`;
+
+const courseSelect = document.getElementById("courseSelect");
+const levelInput = document.getElementById("level");
+const roundDisplay = document.getElementById("roundDisplay");
+const startDateInput = document.getElementById("startDate");
+const endDateInput = document.getElementById("endDate");
+const durationAmountInput = document.getElementById("durationAmount");
+const durationUnitSelect = document.getElementById("durationUnit");
+const totalHoursInput = document.getElementById("totalHours");
+const budgetIdInput = document.getElementById("budgetId");
+const resultBox = document.getElementById("resultBox");
+const resultText = document.getElementById("result");
+const generateBtn = document.getElementById("generateBtn");
+const statusMessage = document.getElementById("statusMessage");
+const currentYearEl = document.getElementById("currentYear");
+const statusBadge = document.getElementById("statusBadge");
+const lastRoundEl = document.getElementById("lastRound");
+
+let coursesData = [];
+let generatedIdsData = [];
+let nextRound = 1;
+
+// Set current year
+const year = new Date().getFullYear().toString().slice(-2);
+currentYearEl.textContent = `20${year}`;
+
+function showStatus(message, type = 'info') {
+  const alertClass = type === 'success' ? 'alert-success' : type === 'danger' ? 'alert-danger' : 'alert-info';
+  statusMessage.innerHTML = `
+    <div class="alert ${alertClass} alert-modern alert-dismissible fade show" role="alert">
+      ${message}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  `;
+  setTimeout(() => {
+    statusMessage.innerHTML = '';
+  }, 5000);
+}
+
+/* Load Courses */
+function loadCourses() {
+  Papa.parse(COURSES_SHEET_URL, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(res) {
+      coursesData = res.data;
+      
+      // Clear existing options except the first one
+      courseSelect.innerHTML = '<option value="" disabled selected>-- اختر الدورة --</option>';
+      
+      // Add courses
+      res.data.forEach(row => {
+        if (row.category_code && row.course_name && row.course_code) {
+          const option = document.createElement("option");
+          option.value = `${row.course_code}|${row.category_code}|${row.category || ''}|${row.course_name || ''}`;
+          option.textContent = row.course_name;
+          courseSelect.appendChild(option);
+        }
+      });
+    }
+  });
+}
+
+/* Reload Courses */
+function reloadCourses() {
+  const reloadBtn = event.target.closest('button');
+  const icon = reloadBtn.querySelector('i');
+  
+  // Add spinning animation
+  icon.classList.add('fa-spin');
+  reloadBtn.disabled = true;
+  
+  Papa.parse(COURSES_SHEET_URL, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(res) {
+      coursesData = res.data;
+      
+      // Save current selection
+      const currentValue = courseSelect.value;
+      
+      // Clear and reload options
+      courseSelect.innerHTML = '<option value="" disabled selected>-- اختر الدورة --</option>';
+      
+      res.data.forEach(row => {
+        if (row.category_code && row.course_name && row.course_code) {
+          const option = document.createElement("option");
+          option.value = `${row.course_code}|${row.category_code}|${row.category || ''}|${row.course_name || ''}`;
+          option.textContent = row.course_name;
+          courseSelect.appendChild(option);
+        }
+      });
+      
+      // Restore selection if it still exists
+      if (currentValue) {
+        courseSelect.value = currentValue;
+      }
+      
+      // Remove spinning animation
+      icon.classList.remove('fa-spin');
+      reloadBtn.disabled = false;
+      
+      showStatus('✅ تم تحديث قائمة الدورات!', 'success');
+    },
+    error: function() {
+      icon.classList.remove('fa-spin');
+      reloadBtn.disabled = false;
+      showStatus('❌ فشل تحديث القائمة', 'danger');
+    }
+  });
+}
+
+// Load courses on page start
+loadCourses();
+
+/* Load Generated IDs */
+function loadGeneratedIds() {
+  Papa.parse(GENERATED_IDS_SHEET_URL, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    dynamicTyping: false,
+    complete: function(res) {
+      generatedIdsData = res.data.map(row => {
+        const cleaned = {};
+        for (let key in row) {
+          const cleanKey = key.trim();
+          cleaned[cleanKey] = typeof row[key] === 'string' ? row[key].trim() : row[key];
+        }
+        return cleaned;
+      });
+      checkNextRound();
+    },
+    error: function() {
+      roundDisplay.textContent = "1 (بداية جديدة)";
+      nextRound = 1;
+      generatedIdsData = [];
+    }
+  });
+}
+
+loadGeneratedIds();
+
+/* Calculate Next Round */
+function checkNextRound() {
+  const selected = courseSelect.value;
+  const level = levelInput.value.trim();
+  
+  if (!selected || !level) {
+    roundDisplay.textContent = "--";
+    lastRoundEl.textContent = "--";
+    statusBadge.innerHTML = '<i class="fa-solid fa-circle-notch me-1"></i> في الانتظار';
+    statusBadge.className = 'status-badge badge-info';
+    return;
+  }
+  
+  const [courseCode, categoryCode, categoryName, courseName] = selected.split("|");
+  const year = new Date().getFullYear().toString().slice(-2);
+  
+  const prefix = `${categoryCode}-${courseCode}-L${level}-${year}R`;
+
+  const matchingRecords = generatedIdsData.filter(row => {
+    return row.round_id && row.round_id.startsWith(prefix);
+  });
+
+  
+  if (matchingRecords.length === 0) {
+    nextRound = 1;
+    roundDisplay.textContent = "1";
+    lastRoundEl.textContent = "لا يوجد";
+  } else {
+    const rounds = matchingRecords.map(row => parseInt(row.round) || 0);
+    const maxRound = Math.max(...rounds);
+    nextRound = maxRound + 1;
+    roundDisplay.textContent = nextRound.toString();
+    lastRoundEl.textContent = `R${maxRound}`;
+  }
+  
+  statusBadge.innerHTML = '<i class="fa-solid fa-check-circle me-1"></i> جاهز';
+  statusBadge.className = 'status-badge badge-success';
+}
+
+courseSelect.addEventListener('change', checkNextRound);
+levelInput.addEventListener('input', checkNextRound);
+
+/* Save to Sheet */
+async function saveToSheet(idData) {
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(idData)
+    });
+
+    showStatus('✅ تم حفظ الـ ID بنجاح في Google Sheet!', 'success');
+
+    // 🔥 تحديث فوري للـ state المحلي
+    generatedIdsData.push({
+      round: idData.round,
+      round_id: idData.round_id
+    });
+
+    checkNextRound();
+
+    // 🔄 إعادة قراءة الشيت (Live Sync)
+    setTimeout(loadGeneratedIds, 2000);
+
+    return true;
+  } catch (error) {
+    console.error(error);
+    showStatus('⚠️ تم التوليد لكن لم يتم الحفظ', 'danger');
+    return false;
+  }
+}
+
+
+/* Generate ID */
+async function generateID() {
+  const selected = courseSelect.value;
+  const level = levelInput.value.trim();
+  const startDate = startDateInput.value;
+  const endDate = endDateInput.value;
+  const durationAmount = durationAmountInput.value.trim();
+  const durationUnit = durationUnitSelect.value;
+  const totalHours = totalHoursInput.value.trim();
+  const budgetId = budgetIdInput.value.trim();
+  
+  // Validate required fields
+  if (!selected || !level) {
+    showStatus('❌ الرجاء اختيار الدورة وإدخال المستوى', 'danger');
+    return;
+  }
+
+  if (!startDate || !endDate) {
+    showStatus('❌ الرجاء إدخال تاريخ البداية والنهاية', 'danger');
+    return;
+  }
+
+  if (!durationAmount || !durationUnit) {
+    showStatus('❌ الرجاء إدخال المدة الزمنية بالكامل', 'danger');
+    return;
+  }
+
+  if (!totalHours) {
+    showStatus('❌ الرجاء إدخال إجمالي الساعات', 'danger');
+    return;
+  }
+
+  if (!budgetId) {
+    showStatus('❌ الرجاء إدخال رقم الميزانية', 'danger');
+    return;
+  }
+  
+  if (nextRound === undefined || nextRound < 1) {
+    showStatus('❌ انتظر حساب الدورة', 'danger');
+    return;
+  }
+  
+  generateBtn.disabled = true;
+  generateBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>جاري التوليد...';
+  
+  const year = new Date().getFullYear().toString().slice(-2);
+  const [courseCode, categoryCode, categoryName, courseName] = selected.split("|");
+  
+  // Build hierarchical IDs
+  const ids = {
+    category: categoryCode,
+    course: `${categoryCode}-${courseCode}`,
+    level: `${categoryCode}-${courseCode}-L${level}`,
+    round: `${categoryCode}-${courseCode}-L${level}-${year}R${nextRound}`,
+    attendance: `${categoryCode}-${courseCode}-L${level}-${year}R${nextRound}-AT`
+  };
+  
+  // Main ID is the Round ID
+  const mainId = ids.round;
+  
+  // Display results
+  resultText.textContent = mainId;
+  document.getElementById('categoryCode').textContent = ids.category;
+  document.getElementById('courseCode').textContent = ids.course;
+  document.getElementById('levelCode').textContent = ids.level;
+  document.getElementById('roundCode').textContent = ids.round;
+  document.getElementById('attendanceCode').textContent = ids.attendance;
+  
+  resultBox.classList.remove("d-none");
+  
+  // Prepare data according to the sheet column order:
+  // start_date, end_date, category_id, course_name, course_id, level, level_id, 
+  // round, round_id, attendance_id, duration_unit, duration_amount, total_hours, budget_id
+  const idData = {
+    start_date: startDate,
+    end_date: endDate,
+    category_id: ids.category,
+    course_name: courseName,
+    course_id: ids.course,
+    level: level,
+    level_id: ids.level,
+    round: nextRound.toString(),
+    round_id: ids.round,
+    attendance_id: ids.attendance,
+    duration_unit: durationUnit,
+    duration_amount: durationAmount,
+    total_hours: totalHours,
+    budget_id: budgetId
+  };
+  
+  await saveToSheet(idData);
+  
+  generateBtn.disabled = false;
+  generateBtn.innerHTML = '<i class="fa-solid fa-gears me-2"></i>توليد الـ ID';
+}
+
+/* Copy ID */
+function copyID(type) {
+  let textToCopy = '';
+  
+  switch(type) {
+    case 'main':
+      textToCopy = resultText.textContent;
+      break;
+    case 'category':
+      textToCopy = document.getElementById('categoryCode').textContent;
+      break;
+    case 'course':
+      textToCopy = document.getElementById('courseCode').textContent;
+      break;
+    case 'level':
+      textToCopy = document.getElementById('levelCode').textContent;
+      break;
+    case 'round':
+      textToCopy = document.getElementById('roundCode').textContent;
+      break;
+    case 'attendance':
+      textToCopy = document.getElementById('attendanceCode').textContent;
+      break;
+  }
+  
+  navigator.clipboard.writeText(textToCopy)
+    .then(() => showStatus('📋 تم نسخ الكود!', 'success'))
+    .catch(() => showStatus('❌ فشل النسخ', 'danger'));
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
